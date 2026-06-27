@@ -1,0 +1,104 @@
+// =============================
+// USER SIDE (WHATSAPP)
+// =============================
+
+Table Patient {
+  patient_id int [pk]
+  name varchar
+  phone varchar [unique]
+  age int
+  gender varchar
+  created_at timestamp
+}
+
+// =============================
+// CARECALL PLATFORM
+// =============================
+
+Table Doctor {
+  doctor_id int [pk]
+  name varchar
+  specialization varchar
+  phone varchar
+  email varchar
+}
+
+Table Appointment {
+  appointment_id int [pk]
+  patient_id int
+  doctor_id int
+  appointment_date date
+  appointment_time time
+  status varchar
+}
+
+Table Consultation {
+  consultation_id int [pk]
+  appointment_id int
+  symptoms text
+  diagnosis text
+  consultation_date timestamp
+}
+
+Table Prescription {
+  prescription_id int [pk]
+  consultation_id int
+  medicine_name varchar
+  dosage varchar
+  instructions text
+}
+
+Table FollowUp {
+  followup_id int [pk]
+  consultation_id int
+  followup_date date
+  notes text
+  status varchar
+}
+
+// =============================
+// BOT LAYER
+// =============================
+
+Table MessageLog {
+  message_id int [pk]
+  patient_id int
+  incoming_message text
+  outgoing_message text
+  created_at timestamp
+}
+
+Table BotSession {
+  session_id int [pk]
+  patient_id int
+  session_start timestamp
+  last_activity timestamp
+  status varchar
+}
+
+// =============================
+// RELATIONSHIPS
+// =============================
+
+// One Patient -> Many Appointments
+Ref: Appointment.patient_id > Patient.patient_id
+
+// One Doctor -> Many Appointments
+Ref: Appointment.doctor_id > Doctor.doctor_id
+
+// One Appointment -> One Consultation
+Ref: Consultation.appointment_id - Appointment.appointment_id
+
+// One Consultation -> Many Prescriptions
+Ref: Prescription.consultation_id > Consultation.consultation_id
+
+// One Consultation -> Many FollowUps
+Ref: FollowUp.consultation_id > Consultation.consultation_id
+
+// One Patient -> Many Messages
+Ref: MessageLog.patient_id > Patient.patient_id
+
+// One Patient -> Many Sessions
+Ref: BotSession.patient_id > Patient.patient_id
+
+Ref: "Consultation"."consultation_id" < "Consultation"."symptoms"
